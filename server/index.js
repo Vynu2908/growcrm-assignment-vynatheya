@@ -23,10 +23,11 @@ import transcriptRoutes from './routes/transcript.js'
 import projectRoutes from './routes/project.js'
 import societyRoutes from './routes/society.js'
 import inventoryRoutes from './routes/inventory.js'
+import clientRoute from './routes/client.js'
 
 dotenv.config()
 const app = express()
-const CONNECTION_URL = process.env.ATLAS_URL
+const CONNECTION_URL = process.env.COMPASS_URL
 // const CONNECTION_URL = process.env.COMPASS_URL
 
 const PORT = process.env.PORT || 4000
@@ -56,6 +57,7 @@ app.use('/api/v1/refund', refundRoutes)
 app.use('/api/v1/voucher', voucherRoutes)
 app.use('/api/v1/deduction', deductionRoutes)
 app.use('/api/v1/trasncript', transcriptRoutes)
+app.use('/api/v1/client', clientRoute)
 
 app.get('/', (req, res) => {
     res.send('Welcome to the server')
@@ -69,5 +71,8 @@ app.use((err, req, res, next) => {
 })
 
 mongoose.connect(CONNECTION_URL)
-    .then(() => app.listen(PORT, () => console.log('listening at port ' + PORT)))
-    .catch((err) => console.log('error in connection with mongoDB = \n', err))
+  .then(() => {
+    console.log('✅ MongoDB Connected');
+    app.listen(PORT, () => console.log(`listening at port ${PORT}`));
+  })
+  .catch((err) => console.log('❌ error in connection with mongoDB = \n', err));

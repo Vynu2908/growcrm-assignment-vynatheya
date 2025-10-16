@@ -111,6 +111,7 @@ const App = () => {
                   <Route path="/transcript" element={<Transcript />} />
                   <Route path="/voucher" element={<Vouchers showSidebar={showSidebar} />} />
                   <Route path="/notifications" element={<Notifications />} />
+                   <Route path="/clients" element={<Clients />} />
                   <Route path="/client" element={<Home />} />
                 </Routes>
               </div>

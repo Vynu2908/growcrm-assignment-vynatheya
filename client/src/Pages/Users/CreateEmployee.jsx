@@ -1,180 +1,192 @@
-import React, { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { createEmployee } from "../../redux/action/user";
-import { useNavigate } from "react-router-dom";
-import Topbar from "./Topbar";
+import React, { useState } from "react";
 import {
-  Divider,
   Dialog,
-  DialogContent,
   DialogTitle,
-  Slide,
+  DialogContent,
   DialogActions,
   TextField,
-  FormGroup,
-  FormControlLabel,
-  Checkbox,
+  Button,
+  MenuItem,
 } from "@mui/material";
-import { PiNotepad, PiXLight } from "react-icons/pi";
-import { CFormSelect } from "@coreui/react";
-import { pakistanCities } from "../../constant";
 
-const Transition = React.forwardRef(function Transition(props, ref) {
-  return <Slide direction="down" ref={ref} {...props} />;
-});
+const roles = ["employee", "manager", "super_admin"]; // adjust as needed
 
-const CreateUser = ({ open, setOpen, scroll }) => {
-  //////////////////////////////////////// VARIABLES /////////////////////////////////////
-  const { isFetching } = useSelector((state) => state.user);
-  const dispatch = useDispatch();
-  const initialEmployeeState = {
+const CreateUser = ({ open, setOpen }) => {
+  const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
     username: "",
     password: "",
-    phone: "",
     email: "",
-  }
+    phone: "",
+    city: "",
+    role: "employee",
+  });
 
-  //////////////////////////////////////// STATES /////////////////////////////////////
-  const [employeeData, setEmployeeData] = useState(initialEmployeeState);
+  const [errors, setErrors] = useState({}); // validation errors
+  const [loading, setLoading] = useState(false);
 
-  //////////////////////////////////////// USE EFFECTS /////////////////////////////////////
+  // handle input changes
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setErrors({ ...errors, [e.target.name]: "" }); // clear error on change
+  };
 
-  //////////////////////////////////////// FUNCTIONS /////////////////////////////////////
-  const handleSubmit = (e) => {
+  // simple frontend validation
+  const validate = () => {
+    const newErrors = {};
+    if (!formData.firstName) newErrors.firstName = "First name is required";
+    if (!formData.lastName) newErrors.lastName = "Last name is required";
+    if (!formData.username) newErrors.username = "Username is required";
+    if (!formData.password) newErrors.password = "Password is required";
+    if (!formData.email) newErrors.email = "Email is required";
+    if (!formData.phone) newErrors.phone = "Phone is required";
+    if (!formData.city) newErrors.city = "City is required";
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  // handle form submit
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const { firstName, lastName, username, password, phone, email } = employeeData
-    if (!firstName || !lastName || !username || !password || !phone  )
-      return alert("Make sure to provide all the fields")
-    dispatch(createEmployee(employeeData, setOpen));
-    setEmployeeData(initialEmployeeState)
-  };
+    if (!validate()) return;
 
-  const handleChange = (field, value) => {
-    setEmployeeData((prevFilters) => ({ ...prevFilters, [field]: value, }));
-  };
+    setLoading(true);
+    try {
+      const res = await fetch("http://localhost:4000/api/v1/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
 
-  const handleClose = () => {
-    setOpen(false);
-    setEmployeeData(initialEmployeeState)
+      const data = await res.json();
+      if (res.ok) {
+        console.log("Employee created:", data);
+        setOpen(false); // close modal
+        setFormData({
+          firstName: "",
+          lastName: "",
+          username: "",
+          password: "",
+          email: "",
+          phone: "",
+          city: "",
+          role: "employee",
+        });
+        setErrors({});
+      } else {
+        // show backend errors
+        if (data.message) alert(data.message);
+        console.error("Error:", data);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div>
-      <Dialog
-        scroll={scroll}
-        open={open}
-        TransitionComponent={Transition}
-        keepMounted
-        onClose={handleClose}
-        fullWidth="sm"
-        maxWidth="sm"
-        aria-describedby="alert-dialog-slide-description">
-        <DialogTitle className="flex items-center justify-between">
-          <div className="text-sky-400 font-primary">Add New Employee</div>
-          <div className="cursor-pointer" onClick={handleClose}>
-            <PiXLight className="text-[25px]" />
-          </div>
-        </DialogTitle>
-        <DialogContent>
-          <div className="flex flex-col gap-2 p-3 text-gray-500 font-primary">
-            <div className="text-xl flex justify-start items-center gap-2 font-normal">
-              <PiNotepad size={23} />
-              <span>Employee Detials</span>
-            </div>
-            <Divider />
-            <table className="mt-4">
-              <tr>
-                <td className="pb-4 text-lg">First Name </td>
-                <td className="pb-4">
-                  <TextField
-                    size="small"
-                    fullWidth
-                    value={employeeData.firstName}
-                    onChange={(e) => handleChange('firstName', e.target.value)}
-                  />
-                </td>
-              </tr>
-              <tr>
-                <td className="pb-4 text-lg">Last Name </td>
-                <td className="pb-4">
-                  <TextField
-                    size="small"
-                    fullWidth
-                    value={employeeData.lastName}
-                    onChange={(e) => handleChange('lastName', e.target.value)}
-                  />
-                </td>
-              </tr>
-              <tr>
-                <td className="pb-4 text-lg">User Name </td>
-                <td className="pb-4">
-                  <TextField
-                    size="small"
-                    fullWidth
-                    value={employeeData.username}
-                    onChange={(e) => handleChange('username', e.target.value)}
-                  />
-                </td>
-              </tr>
-              <tr>
-                <td className="pb-4 text-lg">Email </td>
-                <td className="pb-4">
-                  <TextField
-                    size="small"
-                    fullWidth
-                    placeholder="Optional"
-                    value={employeeData.email}
-                    onChange={(e) => handleChange('email', e.target.value)}
-                  />
-                </td>
-              </tr>
-              <tr>
-                <td className="flex items-start pt-2 text-lg">Password </td>
-                <td className="pb-4">
-                  <TextField
-                    type="password"
-                    value={employeeData.password}
-                    onChange={(e) => handleChange("password", e.target.value)}
-                    size="small"
-                    fullWidth
-                  />
-                </td>
-              </tr>
-              <tr>
-                <td className="flex items-start pt-2 text-lg">Phone </td>
-                <td className="pb-4">
-                  <TextField
-                    type="number"
-                    size="small"
-                    value={employeeData.phone}
-                    onChange={(e) => handleChange("phone", e.target.value)}
-                    fullWidth
-                  />
-                </td>
-              </tr>
-            </table>
-          </div>
-        </DialogContent>
-        <DialogActions>
-          <button
-            onClick={handleClose}
-            variant="contained"
-            type="reset"
-            className="bg-[#d7d7d7] px-4 py-2 rounded-lg text-gray-500 mt-4 hover:text-white hover:bg-[#6c757d] border-[2px] border-[#efeeee] hover:border-[#d7d7d7] font-thin transition-all">
-            Cancel
-          </button>
-          <button
-            onClick={handleSubmit}
-            variant="contained"
-            className="bg-primary-red px-4 py-2 rounded-lg text-white mt-4 hover:bg-red-400 font-thin">
-            {isFetching ? 'Submitting...' : 'Submit'}
-          </button>
-        </DialogActions>
-      </Dialog>
-    </div>
-
+    <Dialog open={open} onClose={() => setOpen(false)} maxWidth="sm" fullWidth>
+      <DialogTitle>Create New Employee</DialogTitle>
+      <DialogContent>
+        <TextField
+          name="firstName"
+          label="First Name"
+          fullWidth
+          margin="normal"
+          value={formData.firstName}
+          onChange={handleChange}
+          error={!!errors.firstName}
+          helperText={errors.firstName}
+        />
+        <TextField
+          name="lastName"
+          label="Last Name"
+          fullWidth
+          margin="normal"
+          value={formData.lastName}
+          onChange={handleChange}
+          error={!!errors.lastName}
+          helperText={errors.lastName}
+        />
+        <TextField
+          name="username"
+          label="Username"
+          fullWidth
+          margin="normal"
+          value={formData.username}
+          onChange={handleChange}
+          error={!!errors.username}
+          helperText={errors.username}
+        />
+        <TextField
+          name="password"
+          label="Password"
+          type="password"
+          fullWidth
+          margin="normal"
+          value={formData.password}
+          onChange={handleChange}
+          error={!!errors.password}
+          helperText={errors.password}
+        />
+        <TextField
+          name="email"
+          label="Email"
+          type="email"
+          fullWidth
+          margin="normal"
+          value={formData.email}
+          onChange={handleChange}
+          error={!!errors.email}
+          helperText={errors.email}
+        />
+        <TextField
+          name="phone"
+          label="Phone"
+          fullWidth
+          margin="normal"
+          value={formData.phone}
+          onChange={handleChange}
+          error={!!errors.phone}
+          helperText={errors.phone}
+        />
+        <TextField
+          name="city"
+          label="City"
+          fullWidth
+          margin="normal"
+          value={formData.city}
+          onChange={handleChange}
+          error={!!errors.city}
+          helperText={errors.city}
+        />
+        <TextField
+          select
+          name="role"
+          label="Role"
+          fullWidth
+          margin="normal"
+          value={formData.role}
+          onChange={handleChange}
+        >
+          {roles.map((r) => (
+            <MenuItem key={r} value={r}>
+              {r}
+            </MenuItem>
+          ))}
+        </TextField>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={() => setOpen(false)} color="secondary">
+          Cancel
+        </Button>
+        <Button onClick={handleSubmit} variant="contained" color="primary" disabled={loading}>
+          {loading ? "Creating..." : "Create"}
+        </Button>
+      </DialogActions>
+    </Dialog>
   );
 };
 

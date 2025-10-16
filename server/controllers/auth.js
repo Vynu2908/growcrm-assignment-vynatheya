@@ -53,6 +53,7 @@ export const login = async (req, res, next) => {
         if (!username || !input_password) return next(createError(400, 'Make sure to provide all the fields'))
 
         const findedUser = await User.findOne({ username })
+        console.log("User fetched from DB:", findedUser);
         if (!findedUser) return next(createError(400, 'Wrong Credentials - username'))
 
         const isPasswordCorrect = await bcrypt.compare(input_password, findedUser.password)

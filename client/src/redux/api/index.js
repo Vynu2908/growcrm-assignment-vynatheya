@@ -199,3 +199,13 @@ export const getTranscripts = () => API.get(`/trasncript/get/all`)
 export const createTranscript = (transcriptData) => API.post(`/trasncript/create`, transcriptData)
 export const updateTranscript = (transcriptId, transcriptData) => API.put(`/trasncript/update/${transcriptId}`, transcriptData)
 export const deleteTranscript = (transcriptId) => API.delete(`/trasncript/delete/${transcriptId}`)
+
+
+// Client 
+// Client
+export const fetchClients = () => API.get("/user/get/clients"); // or "/clients" if your backend route
+export const fetchEmployeeClients = () => API.get("/user/get/clients/employee");
+// export const createClient = (clientData) => API.post("/user/create/client", clientData);
+export const updateClient = (id, clientData) => API.put(`/user/update/${id}`, clientData);
+export const deleteClient = (id) => API.delete(`/user/delete/${id}`);
+export const searchClients = (query) => API.get(`/user/get/clients/search?query=${query}`);
